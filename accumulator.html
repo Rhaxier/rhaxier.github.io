@@ -105,8 +105,8 @@ function run() {
             case "I":
                 if(accumulator>0){
                     x+=accumulator
-                    break;
                 }
+                break;
             case "E":
                 var teval = "";
                 for(var n=0;n<accumulator;n++){
@@ -146,8 +146,8 @@ function run() {
                     case "I":
                         if(accumulator>0){
                             x+=accumulator
-                            break;
-                        }    
+                        }
+                        break;    
                     case "E":
                         document.getElementById("info").innerHTML = "Code terminated to avoid recursive overflow";
                     default:
