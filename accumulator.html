@@ -80,6 +80,7 @@ function createMachine(code, input) {
     var MAX_FRAMES = 5000000, MAX_DIGITS = 100000;
     var acc = input || 0;      // a Number, or a BigInt once it is too long to be exact
     var out = [];              // the output, one character per entry
+    var front = 0;             // characters before this were deleted by D (running code may still need them)
     var text = code, pos = 0, end = code.length; // current frame (text === null: live output)
     var stack = [];            // callers, as [text, pos, end]
     var live = [];             // callers that still point into the live output
@@ -88,7 +89,7 @@ function createMachine(code, input) {
     function print(s) { for (var i = 0; i < s.length; i++) out.push(s[i]); }
 
     function backspace() {
-        if (!out.length) return;
+        if (out.length <= front) return;
         var len = out.length - 1, whole = null;
         // running code is about to be erased: give those frames their own copy
         function keep(e) { if (whole === null) whole = out.join(""); return whole.slice(0, e); }
@@ -103,7 +104,7 @@ function createMachine(code, input) {
     }
 
     function call() {
-        var n = acc > out.length ? out.length : Number(acc);
+        var size = out.length - front, n = acc > size ? size : Number(acc);
         if (n <= 0) return;
         if (pos < end) {       // nothing left to come back to? then no frame is needed
             if (stack.length >= MAX_FRAMES) { m.error = "Too much recursion"; m.done = true; return; }
@@ -111,7 +112,7 @@ function createMachine(code, input) {
             stack.push(f);
             if (text === null) live.push(f);
         }
-        text = null; pos = 0; end = n;
+        text = null; pos = front; end = front + n;
     }
 
     function pop() {
@@ -119,6 +120,8 @@ function createMachine(code, input) {
         text = f[0]; pos = f[1]; end = f[2]; f[3] = true;
         while (live.length && live[live.length - 1][3]) live.pop();
     }
+
+    m.output = function () { return front ? out.slice(front) : out; };
 
     // Runs up to `count` commands. Returns true when the program has finished.
     m.run = function (count) {
@@ -135,6 +138,7 @@ function createMachine(code, input) {
                 case "O": print(String(acc)); break;
                 case "U": print(String.fromCharCode(Number(BigInt.asUintN(16, BigInt(acc))))); break;
                 case "B": backspace(); break;
+                case "D": if (front < out.length) front++; break;
                 case "E": call(); break;
                 case "C":
                     if (acc > 0) {     // 0 and negative numbers stay as they are
@@ -170,7 +174,7 @@ var machine = null, timer = 0, lastDraw = 0;
 function draw(state) {
     // very long output shows only its start and end (less while running, to stay responsive)
     var SHOWN = state === "Running" ? 3000 : 20000;
-    var o = machine.out, info = state + ": " + machine.steps.toLocaleString() + " steps, " + o.length.toLocaleString() + " characters";
+    var o = machine.output(), info = state + ": " + machine.steps.toLocaleString() + " steps, " + o.length.toLocaleString() + " characters";
     if (o.length <= SHOWN * 2) $("output").textContent = o.join("");
     else {
         $("output").textContent = o.slice(0, SHOWN).join("") + "\n\n[... middle hidden, use Copy output ...]\n\n" + o.slice(-SHOWN).join("");
@@ -202,7 +206,7 @@ $("run").onclick = function () {
 };
 $("stop").onclick = function () { finish("Stopped"); };
 $("copy").onclick = function () {
-    navigator.clipboard.writeText(machine.out.join("")).then(
+    navigator.clipboard.writeText(machine.output().join("")).then(
         function () { $("info").textContent = "Copied"; },
         function () { $("info").textContent = "Couldn't copy"; });
 };
