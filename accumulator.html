@@ -59,6 +59,7 @@
     h2 { margin-bottom: 10px; }
     select { padding: 9px; font-size: 16px; border: 1px solid #ccc; border-radius: 5px; background: white; }
     .row { margin-top: 10px; }
+    #output { font-family: Consolas, 'Lucida Console', monospace; }
     #trace { max-height: 60vh; overflow: auto; border: 1px solid #ccc; border-radius: 5px; text-align: left; }
     #trace table { width: 100%; border-collapse: collapse; font-family: Consolas, 'Lucida Console', monospace; font-size: 14px; }
     #trace th, #trace td { padding: 6px 8px; border-bottom: 1px solid #ddd; vertical-align: top; overflow-wrap: anywhere; }
@@ -78,6 +79,8 @@
     <textarea id="code" rows="5" placeholder="Enter your code here..." spellcheck="false"></textarea>
     <label for="input">Input (the accumulator starts at this number):</label>
     <input type="number" id="input" placeholder="Enter a number">
+    <label for="speed">Speed: <span id="speedText">full</span></label>
+    <input type="range" id="speed" min="0" max="37" value="37" style="width:100%;box-sizing:border-box">
     <button id="run">Run</button>
     <button id="stop" disabled>Stop</button>
     <button id="copy" disabled>Copy output</button>
@@ -107,6 +110,7 @@ function createMachine(code, input) {
     var stack = [];            // callers, as [text, pos, end, finished, own]
     var live = [];             // callers that read from out
     var maxEnd = 0;            // no running code reads out[] beyond this
+    var first = [], last = []; // rows of equal characters in out[]: first[i] = start of i's row, last[start] = its end
     var m = { steps: 0, invalid: 0, done: false, error: "" };
 
     // About to write over deleted characters. If running code still needs them, give it one shared copy.
@@ -116,18 +120,28 @@ function createMachine(code, input) {
             maxEnd = text === null ? end : 0;
             for (var i = 0; i < live.length; i++) if (live[i][2] > maxEnd) maxEnd = live[i][2];
             if (len < maxEnd) {
-                var copy = out.join("");
-                for (var j = 0; j < live.length; j++) live[j][0] = copy;
-                if (text === null) text = copy;
+                var base = text === null ? pos : maxEnd; // copy only what can still run
+                live.forEach(function (f) { if (f[1] < base) base = f[1]; });
+                var copy = out.slice(base, maxEnd).join("");
+                live.forEach(function (f) { f[0] = copy; f[1] -= base; f[2] -= base; });
+                if (text === null) { text = copy; pos -= base; end -= base; }
                 live = []; maxEnd = 0;
-                out = out.slice(front, len); len -= front; front = 0;
+                if (front) {
+                    out = out.slice(front, len); len -= front; front = 0;
+                    for (var i = 0; i < len; i++) row(i);
+                }
             }
         }
+    }
+    function row(i) {          // character i was just written
+        if (i > front && out[i - 1] === out[i]) { first[i] = first[i - 1]; last[first[i]] = i; }
+        else { if (i > front) last[first[i - 1]] = i - 1; first[i] = last[i] = i; }
     }
     function print(s) {
         for (var i = 0; i < s.length; i++) {
             if (len < maxEnd) reclaim();
             if (len < out.length) out[len] = s[i]; else out.push(s[i]);
+            row(len);
             len++;
         }
     }
@@ -170,13 +184,20 @@ function createMachine(code, input) {
                 pop();
             }
             m.steps++;
-            switch (text === null ? out[pos++] : text[pos++]) {
-                case "A": acc++; break;
-                case "M": acc--; break;
+            var cmd = text === null ? out[pos] : text[pos], n = 1;
+            if (text === null && last[first[pos]] > pos && "RIEUOCD".indexOf(cmd) < 0) { // a whole row at once
+                n = Math.min(last[first[pos]] + 1, end) - pos;
+                if (n > count + 1) n = count + 1;
+                m.steps += n - 1; count -= n - 1;
+            }
+            pos += n;
+            switch (cmd) {
+                case "A": acc += typeof acc === "number" ? n : BigInt(n); break;
+                case "M": acc -= typeof acc === "number" ? n : BigInt(n); break;
                 case "R": acc = 0; break;
                 case "O": print(String(acc)); break;
                 case "U": print(String.fromCharCode(typeof acc === "number" ? acc : Number(BigInt.asUintN(16, acc)))); break;
-                case "B": if (len > front) len--; break;
+                case "B": len = Math.max(front, len - n); break;
                 case "D": if (front < len) front++; break;
                 case "E": call(); break;
                 case "C":
@@ -198,7 +219,7 @@ function createMachine(code, input) {
                     }
                     break;
                 case " ": case "\n": case "\r": case "\t": break;
-                default: m.invalid++;
+                default: m.invalid += n;
             }
         }
         return m.done;
@@ -207,17 +228,28 @@ function createMachine(code, input) {
 }
 
 var $ = function (id) { return document.getElementById(id); };
-var machine = null, timer = 0, lastDraw = 0;
+var machine = null, timer = 0, lastDraw = 0, lastTick = 0, owed = 0, chunk = 20000;
+
+// Speed: 1, 2, 5, 10 ... 10^12 commands per second; the last position is "as fast as possible".
+function speed() { var v = +$("speed").value; return v >= 37 ? Infinity : [1, 2, 5][v % 3] * Math.pow(10, Math.floor(v / 3)); }
+function speedText() {
+    var n = speed(), names = [[1e12, "trillion"], [1e9, "billion"], [1e6, "million"]], t = n.toLocaleString();
+    for (var i = 0; i < names.length; i++) if (n >= names[i][0]) { t = n / names[i][0] + " " + names[i][1]; break; }
+    $("speedText").textContent = n === Infinity ? "full" : t + (n === 1 ? " command" : " commands") + " per second";
+}
+$("speed").oninput = speedText;
 
 
 function draw(state) {
     // very long output shows only its start and end (less while running, to stay responsive)
     var SHOWN = state === "Running" ? 3000 : 20000;
     var o = machine.output(), info = state + ": " + machine.steps.toLocaleString() + " steps, " + o.length.toLocaleString() + " characters";
+    var box = $("output"), atEnd = box.scrollTop > 0 && box.scrollTop + box.clientHeight >= box.scrollHeight - 30;
     if (o.length <= SHOWN * 2) $("output").textContent = o.join("");
     else {
         $("output").textContent = o.slice(0, SHOWN).join("") + "\n\n[... middle hidden, use Copy output ...]\n\n" + o.slice(-SHOWN).join("");
     }
+    if (atEnd) box.scrollTop = box.scrollHeight;
     if (machine.invalid) info += ", " + machine.invalid.toLocaleString() + " invalid commands ignored";
     $("info").textContent = info;
     lastDraw = Date.now();
@@ -228,18 +260,30 @@ function finish(state) {
     draw(state);
 }
 function tick() {
-    var until = Date.now() + 40;
+    var now = Date.now(), until = now + 40, rate = speed(), slow = rate < Infinity;
+    if (slow) owed = Math.min(owed + rate * Math.min(now - lastTick, 1000) / 1000, Math.max(rate, 1)); // never more than a second behind
+    else owed = 0;
+    lastTick = now;
     try {
-        while (!machine.run(20000) && Date.now() < until);
+        do {
+            var n = slow ? Math.min(Math.floor(owed), chunk) : 20000;
+            if (n < 1) break;
+            var before = machine.steps, t = Date.now();
+            if (machine.run(n)) break;
+            if (slow) { // rows run at once, so how many commands fit in a moment differs a lot
+                owed -= machine.steps - before; t = Date.now() - t;
+                if (t > 15) chunk = Math.max(20000, chunk / 4); else if (t < 5 && n === chunk) chunk *= 2;
+            }
+        } while (Date.now() < until);
     } catch (e) { finish("Stopped, " + e.message); return; }
     if (machine.done) { finish(machine.error || "Finished"); return; }
-    if (Date.now() - lastDraw > 500) draw("Running");
-    timer = setTimeout(tick, 0);
+    if (Date.now() - lastDraw > (slow ? 50 : 500)) draw("Running");
+    timer = setTimeout(tick, slow ? 15 : 0);
 }
 function start() {
     var v = $("input").value.trim(), n = /^[+-]?\d{16,}$/.test(v) ? BigInt(v.replace("+", "")) : parseInt(v) || 0;
     machine = createMachine($("code").value.trim(), n);
-    lastDraw = 0; tracer = null; $("trace").hidden = true;
+    lastDraw = 0; lastTick = Date.now(); owed = 1; chunk = 20000; tracer = null; $("trace").hidden = true;
     $("run").disabled = $("traceRun").disabled = true; $("stop").disabled = false; $("copy").disabled = true;
 }
 $("run").onclick = function () { start(); tick(); };
