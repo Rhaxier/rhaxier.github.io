@@ -13,8 +13,39 @@
         padding: 20px;
         display: flex;
         justify-content: center;
-        align-items: center;
-        min-height: 100vh;
+        align-items: flex-start;
+        gap: 24px;
+    }
+    #guide {
+        background: white; border-radius: 10px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        padding: 20px 32px 32px; width: 100%; max-width: 760px; min-width: 0; line-height: 1.5; font-family: Arial, sans-serif;
+    }
+    #guide h3 { margin: 40px 0 8px; font-size: 21px; } #guide h4 { margin: 24px 0 6px; font-size: 17px; }
+    #guide a { color: #0056b3; }
+    #guide li { margin: 6px 0; }
+    #guide table { border-collapse: collapse; margin: 12px 0; width: 100%; font-size: 15px; }
+    #guide th, #guide td { text-align: left; vertical-align: top; padding: 6px 10px 6px 0; border-bottom: 1px solid #ddd; overflow-wrap: anywhere; }
+    #guide th { overflow-wrap: normal; }
+    #guide td:first-child { min-width: 90px; }
+    #guide details { margin: 6px 0; }
+    #guide .contents { columns: 2; } #guide .contents li { margin: 2px 0; }
+    #guide .example { border: 1px solid #ccc; border-radius: 5px; background: #f9f9f9; margin: 12px 0; }
+    #guide .example pre { margin: 0; padding: 12px; overflow-x: auto; font: 15px/1.45 Consolas, 'Lucida Console', monospace; }
+    #guide .example pre.plain { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow-y: auto; }
+    #guide .example i { color: #5c6b5c; font-style: normal; }
+    #guide .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; border-top: 1px solid #ddd; font-size: 14px; }
+    #guide .tools button { padding: 6px 12px; font-size: 14px; }
+    #guide .tools button.quiet { background: white; color: #0056b3; border: 1px solid #0056b3; }
+    #guide .tools span { color: #555; }
+    .link { background: none; color: #0056b3; padding: 0; font-size: inherit; text-decoration: underline; } .link:hover { background: none; }
+    #loaded { font-size: 14px; color: #555; margin: 0 0 10px; }
+    @media (min-width: 1100px) {
+        .container { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; flex: 0 0 440px; }
+        #toGuide { display: none; }
+    }
+    @media (max-width: 1099px) {
+        body { flex-direction: column; align-items: center; padding: 12px; }
+        #guide { padding: 16px; } #guide .contents { columns: 1; }
     }
     .container {
         background: white;
@@ -59,6 +90,14 @@
     h2 { margin-bottom: 10px; }
     select { padding: 9px; font-size: 16px; border: 1px solid #ccc; border-radius: 5px; background: white; }
     .row { margin-top: 10px; }
+    textarea { font-family: Consolas, 'Lucida Console', monospace; resize: vertical; }
+    #problem { color: #b00020; margin: 0 0 10px; }
+    #sync { color: #555; font-size: 14px; margin: 0 0 14px; }
+    details { text-align: left; margin: 0 0 16px; }
+    summary { cursor: pointer; color: #0056b3; }
+    details td { padding: 4px 12px 4px 0; vertical-align: top; }
+    details p { margin: 6px 0 0; }
+    code { font-family: Consolas, 'Lucida Console', monospace; }
     #output { font-family: Consolas, 'Lucida Console', monospace; }
     #trace { max-height: 60vh; overflow: auto; border: 1px solid #ccc; border-radius: 5px; text-align: left; }
     #trace table { width: 100%; border-collapse: collapse; font-family: Consolas, 'Lucida Console', monospace; font-size: 14px; }
@@ -75,8 +114,28 @@
 <body>
 <div class="container">
     <h2>ACCUMULATOR</h2>
-    <label for="code">Code:</label>
-    <textarea id="code" rows="5" placeholder="Enter your code here..." spellcheck="false"></textarea>
+    <p id="toGuide"><a href="#guide">Guide: how to program in it</a></p>
+    <label for="human">Human version:</label>
+    <textarea id="human" rows="7" placeholder="=65 U3  #prints AAA#" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    <p id="loaded" hidden>Loaded from the guide. <button type="button" class="link" id="bringBack" hidden>Bring back my code</button></p>
+    <p id="problem" role="alert" hidden></p>
+    <details>
+        <summary>How to write it</summary>
+        <table>
+            <tr><td><code>A65</code></td><td>a command, 65 times</td></tr>
+            <tr><td><code>(UM)10</code></td><td>a group, 10 times</td></tr>
+            <tr><td><code>=65</code></td><td>sets the accumulator to 65</td></tr>
+            <tr><td><code>"Hi"</code></td><td>prints Hi; the accumulator ends as the code of the last character</td></tr>
+            <tr><td><code>\"</code> <code>\\</code> <code>\n</code></td><td>inside quotes: a quote, a backslash, a new line</td></tr>
+            <tr><td><code>{=42 U}</code></td><td>prints the code inside instead of running it</td></tr>
+            <tr><td><code>#note#</code></td><td>a comment</td></tr>
+            <tr><td><code>.</code></td><td>does nothing, but <code>I</code> counts it</td></tr>
+        </table>
+        <p>Spaces and new lines are left out of the expanded version.</p>
+    </details>
+    <label for="code">Expanded version (this is what runs):</label>
+    <textarea id="code" rows="5" placeholder="Enter plain ACCUMULATOR here, or write the human version above" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    <p id="sync"></p>
     <label for="input">Input (the accumulator starts at this number):</label>
     <input type="number" id="input" placeholder="Enter a number">
     <label for="speed">Speed: <span id="speedText">full</span></label>
@@ -97,117 +156,624 @@
     <p id="info" role="status"></p>
     <div id="trace" hidden></div>
 </div>
+<main id="guide">
+<h2 id="g">Programming in ACCUMULATOR</h2>
+<p>ACCUMULATOR has one number, one line of output, and ten commands. This guide starts from the commands and builds up to loops, functions and a primality test.</p>
+<p>The examples are in the <strong>human version</strong>, a shorter way to write programs. <strong>Run it</strong> puts an example in the editor and runs it. <strong>Show expanded</strong> shows the real program behind it.</p>
+<p><label><input type="checkbox" id="allExpanded"> Show every example expanded</label></p>
+<ol class="contents">
+<li><a href="#g1">The machine</a></li><li><a href="#g2">Printing text</a></li><li><a href="#g3">Skipping with I</a></li><li><a href="#g4">Saving a number and getting it back</a></li><li><a href="#g5">Decisions</a></li><li><a href="#g6">A small primality test</a></li><li><a href="#g7">Functions</a></li><li><a href="#g8">Loops and recursion</a></li><li><a href="#g9">Input of any size</a></li><li><a href="#g10">Techniques from the large programs</a></li><li><a href="#g11">Exercises</a></li><li><a href="#g12">Cheat sheet</a></li><li><a href="#g13">A program that prints itself</a></li>
+</ol>
+
+<h3 id="g1">1. The machine</h3>
+<p>The program works with two things:</p>
+<ul>
+<li><strong>The accumulator:</strong> one whole number. It starts as the number in the input box, or 0.</li>
+<li><strong>The output:</strong> a line of characters. It is the screen, but it is also the only memory.</li>
+</ul>
+<table>
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>A</code></td><td>add 1 to the accumulator</td></tr>
+<tr><td><code>M</code></td><td>subtract 1 (it can go below 0)</td></tr>
+<tr><td><code>R</code></td><td>reset it to 0</td></tr>
+<tr><td><code>C</code></td><td>copy its digits, so 12 becomes 1212. Does nothing at 0 or below</td></tr>
+<tr><td><code>O</code></td><td>print the accumulator as a number</td></tr>
+<tr><td><code>U</code></td><td>print the character whose code is the accumulator</td></tr>
+<tr><td><code>B</code></td><td>delete the last character of the output</td></tr>
+<tr><td><code>D</code></td><td>delete the first character of the output</td></tr>
+<tr><td><code>I</code></td><td>skip the next n commands, where n is the accumulator. Does nothing at 0 or below</td></tr>
+<tr><td><code>E</code></td><td>run the first n characters of the output as code, where n is the accumulator. Does nothing at 0 or below</td></tr>
+</table>
+<p>Anything else in a program is ignored. This guide uses <code>.</code> as a filler that does nothing. <code>I</code> still counts ignored characters.</p>
+<p><strong>Input.</strong> There is no input command. The number in the input box is already in the accumulator when the program starts. With 7 in the box, this prints 8:</p>
+<pre data-in="7">AO</pre>
+<p>That is the only input a program gets, and most commands change the accumulator. If you need the number later, save it before doing anything else. Section 4 shows how.</p>
+<p>Two gaps make the language hard. There is no second place to keep a number, and no loop command. Sections 4 and 8 deal with those.</p>
+<h4>The human version</h4>
+<p>Real programs contain long rows, such as 48 <code>U</code>s. The human version saves you from counting them. The page turns it into plain commands before running it.</p>
+<table>
+<tr><th>You write</th><th>What it means</th></tr>
+<tr><td><code>A65</code></td><td><code>A</code>, 65 times</td></tr>
+<tr><td><code>(UM)10</code></td><td><code>UM</code>, 10 times</td></tr>
+<tr><td><code>=65</code></td><td>set the accumulator to 65</td></tr>
+<tr><td><code>"Hi"</code></td><td>print Hi. This changes the accumulator: it ends as the code of the last character. Write <code>\"</code> for a quote, <code>\\</code> for a backslash and <code>\n</code> for a new line</td></tr>
+<tr><td><code>{=42 U}</code></td><td>print the code inside instead of running it (section 7)</td></tr>
+<tr><td><code>#note#</code></td><td>a comment</td></tr>
+</table>
+<p>Spaces and new lines are left out of the expanded version, so you can use them freely, even in a row after <code>I</code>.</p>
+
+<h3 id="g2">2. Printing text</h3>
+<p><code>U</code> prints one character, so set the accumulator to its code first. A star is 42:</p>
+<pre>=42 U</pre>
+<p>Expanded, that is <code>RAAAACMMU</code>: reset, count to 4, copy to 44, go down to 42, print. <code>C</code> is the quick way to large numbers. <code>=</code> finds a short way for you, but it helps to know which numbers are cheap: those made of two equal halves, such as 11, 22 or 1010, and their neighbours.</p>
+<table class="numbers">
+<tr><th>Number</th><th>Expanded</th><th>Why it is useful</th></tr>
+<tr><td><code>=11</code></td><td></td><td>calling a function (section 7)</td></tr>
+<tr><td><code>=22</code></td><td></td><td>calling a second function</td></tr>
+<tr><td><code>=42</code></td><td></td><td><code>*</code></td></tr>
+<tr><td><code>=46</code></td><td></td><td><code>.</code>, the filler</td></tr>
+<tr><td><code>=65</code></td><td></td><td><code>A</code></td></tr>
+<tr><td><code>=77</code></td><td></td><td><code>M</code></td></tr>
+<tr><td><code>=101</code></td><td></td><td>calling functions with larger numbers</td></tr>
+</table>
+<p><strong>The accumulator keeps its value after <code>U</code>.</strong> So start from the last character when the next one is close. <code>H</code> is 72 and <code>I</code> is 73, so one <code>A</code> is enough between them:</p>
+<pre>=72 U A U =33 U</pre>
+<p>Quotes do all of this for you:</p>
+<pre>"HI!"</pre>
+<p><strong>Repeat <code>U</code> for repeated characters.</strong> Five stars:</p>
+<pre>=42 U5</pre>
+<p>Printing text can also mean printing a program. The output <code>RAAAACMMU</code> is the star program, and section 7 runs it from there.</p>
+
+<h3 id="g3">3. Skipping with <code>I</code></h3>
+<p>This is the most useful idea in the language. Write <code>I</code>, then the same command K times. With n in the accumulator, <code>I</code> skips the first n of them, so the command runs <strong>K − n times</strong>.</p>
+<pre data-in="3">I U9</pre>
+<p>There are nine <code>U</code>s and three are skipped, so six run. The six characters are invisible ones with code 3, but the page shows the count.</p>
+<p>Three rules:</p>
+<ul>
+<li>n must be at most K. A larger n skips past the row and into the code after it.</li>
+<li><code>I</code> does not change the accumulator, so you can use the same n again.</li>
+<li>Rows of <code>U</code>, <code>B</code> and <code>D</code> do not change it either. Rows of <code>A</code> and <code>M</code> do.</li>
+</ul>
+<p><strong>Doubling.</strong> This prints 2n, for n from 0 to 9:</p>
+<pre data-in="7">I M9   #leaves n - (9 - n) = 2n - 9#
+A9 O   #add the 9 back#</pre>
+<p><strong>Getting “n times” instead.</strong> Do the command K times first, then undo it K − n times. That leaves n. For stars, print nine and delete 9 − n of them. The trouble is that printing stars needs 42 in the accumulator, and that wipes out n. The next section solves this.</p>
+
+<h3 id="g4">4. Saving a number and getting it back</h3>
+<p>The output is the only other place to put a number, so save n as a <strong>length</strong>. Choose K, the largest n you want to allow. Here K = 9.</p>
+<p><strong>Save:</strong></p>
+<pre data-in="3">I U9     #9 - n characters with code n#
+=77 U9   #nine Ms after them#
+D9       #leaves 9 - n Ms#</pre>
+<p>The characters from the first line could be anything. The <code>D</code>s delete nine characters from the front, which removes all the unknown ones and n of the <code>M</code>s. Exactly 9 − n <code>M</code>s are left. Now print at least nine harmless characters after them. The accumulator is free for other work.</p>
+<p><strong>Load:</strong></p>
+<pre data-norun>=9 E</pre>
+<p>This sets the accumulator to 9, and <code>E</code> runs the first nine characters of the output. Those are the 9 − n <code>M</code>s and some harmless characters, so 9 goes down to exactly n. Loading leaves the output alone, so you can load as often as you like while the front stays in place.</p>
+<p><strong>The star program</strong> prints n stars, for n from 0 to 9:</p>
+<pre data-in="3">I U9       #save n#
+=77 U9
+D9
+=42 U9     #nine stars#
+=9 E       #load n#
+I B9       #delete 9 - n stars#
+I D9       #delete the Ms#</pre>
+<table>
+<tr><th>After line</th><th>Output, with 3 in the box</th><th>Accumulator</th></tr>
+<tr><td>1</td><td>six characters with code 3</td><td>3</td></tr>
+<tr><td>2</td><td>the same six, then <code>MMMMMMMMM</code></td><td>77</td></tr>
+<tr><td>3</td><td><code>MMMMMM</code></td><td>77</td></tr>
+<tr><td>4</td><td><code>MMMMMM*********</code></td><td>42</td></tr>
+<tr><td>5</td><td>the same</td><td>3</td></tr>
+<tr><td>6</td><td><code>MMMMMM***</code></td><td>3</td></tr>
+<tr><td>7</td><td><code>***</code></td><td>3</td></tr>
+</table>
+<p>The stars also serve as the harmless characters. To get this table for any program, choose “each line of code” next to Trace.</p>
+<p><strong>Why line 2 is needed.</strong> You could save n with line 1 alone, print nine <code>A</code>s after it, and load with <code>=9 E</code>. That gives n + 9, because the nine characters that run contain n <code>A</code>s. It works for small n. But with a longer row, an input of 65 is saved as a row of <code>A</code>s, 66 as <code>B</code>s and 69 as <code>E</code>s, and then loading runs them. Lines 2 and 3 replace the unknown characters before anything runs them.</p>
+<p><strong>For a larger K</strong>, use K instead of 9 everywhere.</p>
+<p><strong>Adding.</strong> Lengths add up by themselves. If the output starts with K − a <code>M</code>s and then K − b more, followed by harmless characters, then loading with 2K instead of K gives a + b.</p>
+
+<h3 id="g5">5. Decisions</h3>
+<p>There is no “if”, but three commands behave like one, because <code>I</code>, <code>E</code> and <code>C</code> do nothing when the accumulator is 0 or below.</p>
+<p><strong>Greater than.</strong> This prints n only if it is more than 5:</p>
+<pre data-in="7">O M5 I B</pre>
+<p>It prints n and subtracts 5. If the result is positive, <code>I</code> skips the <code>B</code>. Otherwise <code>B</code> deletes the number again. It works for n from 0 to 9, because <code>B</code> deletes only one digit.</p>
+<p>If more code follows, put filler after the <code>B</code>, at least as long as the largest possible skip. Otherwise <code>I</code> skips into the next part.</p>
+<p><strong>Divisible by.</strong> This prints n only if it is a multiple of 3, for n from 0 to 9:</p>
+<pre data-in="6">O I (U.B)3</pre>
+<p>After <code>I</code> comes one character for each number, starting with 0. Run the row from position n to the end and see what happens:</p>
+<ul>
+<li><strong>n is a multiple of 3:</strong> the run starts at a <code>U</code>. Every <code>U</code> is followed later by a <code>B</code> that deletes what it printed, so nothing changes.</li>
+<li><strong>n is not a multiple of 3:</strong> the run starts with a <code>B</code> that has no <code>U</code> before it. That <code>B</code> deletes the number that <code>O</code> printed. The rest cancels out.</li>
+</ul>
+<p><strong>Any yes/no question works this way.</strong> To delete the last character exactly for the numbers you choose, fill in the row like this:</p>
+<table>
+<tr><th>Number n</th><th>Next number n + 1</th><th>Character at position n</th></tr>
+<tr><td>delete</td><td>keep</td><td><code>B</code></td></tr>
+<tr><td>keep</td><td>delete</td><td><code>U</code></td></tr>
+<tr><td>the same as n</td><td>the same as n</td><td><code>.</code></td></tr>
+</table>
+<p>After the largest number, pretend that the next one is “keep”. This row keeps only the primes below 10:</p>
+<pre data-in="5">O I .B.UBUBU.B</pre>
+<p>That is a list written in advance, though, not a calculation. Section 6 does it properly.</p>
+
+<h3 id="g6">6. A small primality test</h3>
+<p>This program takes n from 2 to 48. It prints <code>prime</code>, or else whichever of 2, 3 and 5 divide n. For 30 it prints <code>235</code>.</p>
+<p>Only 2, 3 and 5 have to be tried. If n = a × b, the smaller factor is at most the square root of n, and the next prime, 7, only matters from 49.</p>
+<pre data-in="31" id="primes">I U48  =77 U48  D48     #save n, with K = 48#
+=46 U48                 #harmless dots#
+
+"2" =48 E               #print 2, load n#
+I .3 (BU)22 B           #delete the 2 unless it divides n#
+"3" =48 E
+I .5 (BU.)14 B
+"5" =48 E
+I .9 (BU...)7 BU..B
+
+=48 E  I D48  D48       #clear the front: only divisors are left#
+
+"prime"
+=65 U9  =9 E  B9        #13 minus the number of divisors#
+M12 C I B5              #delete "prime" unless there were none#</pre>
+<p><strong>The rows after <code>I</code></strong> are filled in as in section 5. The dots at the start make sure that 2, 3 and 5 do not count as divisors of themselves.</p>
+<p><strong>The last three lines decide whether to say <code>prime</code>.</strong> They have to find out how many divisors were printed, which is a length again:</p>
+<ol>
+<li>Print <code>prime</code>. It is in lower case because lower-case letters are not commands.</li>
+<li>Print nine <code>A</code>s and run the first nine characters. With r divisors, r + 5 characters do nothing and the other 4 − r are <code>A</code>s. The result is 13 − r. Then delete the <code>A</code>s, which does not change the accumulator.</li>
+<li>Subtract 12. A prime gives 1, and anything else gives 0 or less. <code>C</code> turns 1 into 11 and leaves the others alone. <code>I</code> then skips the five <code>B</code>s only for a prime.</li>
+</ol>
+<p>0 and 1 also print <code>prime</code>, which is wrong. Fixing that is exercise 6.</p>
+
+<h3 id="g7">7. Functions</h3>
+<p>Print code instead of text, and <code>E</code> can run it as often as you like. Braces print the code inside them. Code stored at the front of the output is called a <strong>library</strong> here.</p>
+<pre>{..=42 U}      #function 11: print a star#
+{..B =35 U}    #function 22: delete that star, print #
+=11 E          #*#
+=22 E          #the other one#
+=11 E
+=11 E
+=22 E
+D22            #remove the library#</pre>
+<p>The library is 22 characters long:</p>
+<ul>
+<li><strong>Function 11</strong> is the first 11 characters. It prints <code>*</code>.</li>
+<li><strong>Function 22</strong> is all 22. It runs function 11 first, so it starts by deleting that <code>*</code>, and then prints <code>#</code>.</li>
+</ul>
+<p>The dots make each function end at 11 or 22, which are the cheapest numbers to make. To see how long a piece of code is, put it in the editor on its own: the page shows the number of characters under the expanded version.</p>
+<p><strong>Rules for functions</strong></p>
+<ul>
+<li>A call runs everything from the start of the output, so each function has to undo what the earlier ones did. <code>B</code> undoes printing and <code>R</code> undoes changes to the accumulator.</li>
+<li>The number is used up by the call. A function cannot see the old accumulator, only what is in the output.</li>
+<li><code>E</code> runs a <strong>copy</strong>. Code can delete or change the output, including itself, without disturbing the call in progress.</li>
+<li>With many functions, use multiples of 101. If the accumulator is 34, <code>C</code> makes it 3434 = 34 × 101, so <code>CE</code> calls function number 34. That works for 10 to 99.</li>
+</ul>
+<p><strong>Functions that choose the next function.</strong> A function can leave a number behind for the next call:</p>
+<pre>{.8 =42 U =4}       #function 22: print a star, leave 4#
+{.10 B =35 U =2}    #function 44: print the other one, leave 2#
+=2
+(CE)6               #2 becomes 22, 4 becomes 44#
+D44</pre>
+<p>So the same two characters do something different each time. This is a <strong>state machine</strong>: the accumulator is the state, and each <code>CE</code> is one step. To feed it input, write each input symbol as a few <code>A</code>s before <code>CE</code>. The <code>A</code>s are added to the state, so the call depends on both the state and the symbol.</p>
+<p><strong>Changing what a call means.</strong> Deleting one character from the front moves the whole library one place, so every call reaches one character further. Here the same <code>=11 E</code> prints one star, and then two:</p>
+<pre>{..=42 U2}
+" " =11 E   #one star#
+" " D =11 E #two stars#
+D12</pre>
+
+<h3 id="g8">8. Loops and recursion</h3>
+<p><strong>Forever.</strong> A function that ends by calling itself never stops. This 22-character function prints a star and calls function 22, which is itself. Press Stop to end it:</p>
+<pre data-forever>{.8 =42 U =22 E}
+=22 E</pre>
+<p>Keep the call as the last character that runs. Then nothing is left waiting, and the loop can run for as long as you like. If anything comes after the call, every round leaves unfinished work behind and memory slowly fills up.</p>
+<p><strong>Counting down.</strong> Put <code>ME</code> in the output and call <code>E</code> with n. The code subtracts 1 and calls itself with n − 1, and so on until the number reaches 0, where <code>E</code> does nothing. This is a loop that stops by itself.</p>
+<p><strong>Doing something n times, for any n.</strong> Code written after the <code>E</code> runs on the way back, once per level. So <code>MEAA</code> in the output doubles a number:</p>
+<pre>{MEAA}
+=30 E
+B4 A5 O</pre>
+<table>
+<tr><th>Output</th><th>What <code>E</code> does to n</th><th>Valid from</th></tr>
+<tr><td><code>MEAA</code></td><td>2n − 5</td><td>n = 3</td></tr>
+<tr><td><code>MEAAA</code></td><td>3n − 9</td><td>n = 4</td></tr>
+<tr><td><code>MMEA</code></td><td>half of n, rounded down, minus 1</td><td>n = 2</td></tr>
+<tr><td><code>MMEAM</code></td><td>1 if n is even, 0 if n is odd</td><td>n = 4</td></tr>
+</table>
+<p>In general, <code>M</code>s before the <code>E</code> divide, and <code>A</code>s after it multiply. Unlike the rows in section 3, these have no largest n.</p>
+<p>The small corrections come from the lowest levels. <code>E</code> with 3 runs only the first three characters, so the last few levels do not run the whole code. The error is always the same, so fix it once at the end.</p>
+<p><strong>Printing once per level.</strong> This prints <code>hi</code> n times, for n from 0 to 20:</p>
+<pre data-in="3">I U20  =77 U20  D20    #save n, with K = 20#
+=46 U20
+{ME "hi "}             #the loop: 23 characters#
+=20 E  I D20  D20      #load n, clear the front#
+A22 E                  #start the loop#
+D39                    #remove it, and 16 stray characters#</pre>
+<p>Clearing the front puts the loop at the start of the output. The 22 lowest levels run only part of the code, so <code>A22</code> adds them on top of n. They print 16 stray characters, which the last line deletes together with the loop.</p>
+<p>Putting the loop behind the saved number and then deleting the front is the standard way to start a loop with a number from the input box.</p>
+<p><strong>Running the whole output.</strong> If the accumulator is larger than the length of the output, <code>E</code> runs all of it. To get a number that is certainly large enough, use a few <code>C</code>s: <code>RACCCC</code> gives a number with 16 digits.</p>
+<p><strong>Loops with their own data.</strong> Keep the output in the form library, data, <code>E</code>. Running all of it once is one round:</p>
+<ol>
+<li>The library starts by printing or deleting whatever is needed to remove the old data. <code>E</code> is running a copy, so the old data is still there to be read.</li>
+<li>Each piece of data calls a function that prints its new version.</li>
+<li>The end marker prints itself and starts the next round.</li>
+</ol>
+<p>This is how the endless rule 110 program works.</p>
+
+<h3 id="g9">9. Input of any size</h3>
+<p>Everything so far needs a largest input K for reading the input box. For a plain number I know no way round that: a loop has to be printed first, and printing it wipes out the number.</p>
+<p>A special input format gets round it. Type n followed by <strong>five zeros</strong>, so 7 becomes 700000. This prints n stars:</p>
+<pre data-in="1200000">A (U E32 B M32)2048      #make the character code 65#
+A12 U100000              #100,000 Ms#
+M8 U                     #E#
+A13 U M17 U4 A2 U A10 U2 A8 U   #the code of =42 U#
+M20 E =42 U              #run it#
+D100010                  #remove it#</pre>
+<p><strong>The idea.</strong> <code>U</code> only looks at the accumulator modulo 65,536. A huge number whose remainder is 65 prints <code>A</code>. From there you can add and subtract a little to print any other letter, and the number stays huge, so nothing is lost. That is why the code is printed letter by letter here: <code>{ }</code> and <code>" "</code> start with <code>R</code>, which would wipe out the number.</p>
+<p><strong>Getting to remainder 65.</strong> Start with one <code>A</code>, then repeat this 2,048 times:</p>
+<ol>
+<li><code>U</code>: print the current character.</li>
+<li><code>E32</code>: if the character is an <code>A</code>, this adds 32. Otherwise it does nothing.</li>
+<li><code>B</code>: delete the character.</li>
+<li><code>M32</code>: subtract 32.</li>
+</ol>
+<p>The number goes down by 32 each time until its character is an <code>A</code>. After that, every repeat adds 32 and takes it off again.</p>
+<p><strong>Why five zeros.</strong></p>
+<ul>
+<li>Going down can lose up to 65,535, which is less than 100,000. So it never costs a whole unit of n.</li>
+<li>100,000 is a multiple of 32. With the one <code>A</code> added, the only letter codes the number can land on belong to <code>!</code>, <code>A</code> and <code>a</code>, so no other command is ever run by accident.</li>
+</ul>
+<p><strong>Then the loop.</strong> Each level takes off 100,000, which is one unit of n, and prints a star on the way back. Six lines here, 335,289 characters expanded.</p>
+
+<h3 id="g10">10. Techniques from the large programs</h3>
+<p>These are for reference. You need them only for programs with thousands of characters.</p>
+<table>
+<tr><th>Technique</th><th>How it works</th><th>Used in</th></tr>
+<tr><td>Counting with a row</td><td>Put a <code>U</code> only at chosen positions of a row after <code>I</code>. The number of characters printed is the number of chosen positions from n onwards.</td><td>π</td></tr>
+<tr><td>Doubling and resetting</td><td>With n at most the length of the row, <code>E</code> on a row of <code>A</code>s doubles n. On a row of <code>M</code>s it gives 0.</td><td>many</td></tr>
+<tr><td>Copying itself</td><td>A character of data is also the code that prints it, so running the data makes a copy.</td><td>rule 110, quine</td></tr>
+<tr><td>One text, two meanings</td><td>The same data calls one set of functions to copy itself and another to print what it stands for. One <code>D</code> switches between them.</td><td>quine</td></tr>
+<tr><td>Jumping over data</td><td>Set the accumulator to a known length, then <code>I</code>. Text in between is skipped instead of run.</td><td>rule 110, quine</td></tr>
+<tr><td>Jumping into a table</td><td>If n is known to be a multiple of a block size, <code>I</code> lands exactly at the start of block n. Doubling several times gives the multiple.</td><td>Hanoi, primes to 10,000</td></tr>
+<tr><td>Stopping a bad input</td><td>For n above the limit, <code>I</code> skips past the end of the program, so it stops without printing nonsense.</td><td>Hanoi, primes to 10,000</td></tr>
+<tr><td>Repeated subtraction</td><td>Store n as a row and delete d characters at a time. What is left at the end shows whether d divides n.</td><td>large primes</td></tr>
+<tr><td>A huge number with a chosen character</td><td>Pick a number that is larger than the output and also has the right remainder modulo 65,536. One number then runs everything and prints the right letter.</td><td>large primes</td></tr>
+<tr><td>Data that carries its library</td><td>Every block of data starts with its own copy of the library. Then the data can move forward without needing larger and larger calls.</td><td>Collatz</td></tr>
+<tr><td>Data you read by running it</td><td>Store 1 as <code>RA</code> and 0 as <code>R.</code>, so running those two characters leaves the value in the accumulator.</td><td>glider</td></tr>
+<tr><td>Going to an address</td><td>A long row of <code>M</code>s at the front, then <code>E</code> and <code>I</code>, turns the accumulator into a position: the call goes on from there instead of from the start.</td><td>queens, glider</td></tr>
+<tr><td>Code that rebuilds its data</td><td>Print code that will print the new data, then run it. It first deletes the old data and itself, and its copy carries on.</td><td>glider</td></tr>
+<tr><td>Deleting down to an entry</td><td>Print a whole table, then delete from the end until entry n is last. The entries are code, and each one cleans up after itself except the last.</td><td>interpreter</td></tr>
+</table>
+<p>For programs like these it is easier to let a script write the code. It can work out lengths that depend on each other, such as a loop that has to call its own length. A row of filler keeps such a length fixed.</p>
+
+<h3 id="g11">11. Exercises</h3>
+<p>Each takes n from 0 to 9 in the input box unless it says otherwise.</p>
+<ol class="exercises">
+<li>Print <code>OK</code> without using quotes. No input.
+<details><summary>Solution</summary><pre>=79 U M4 U</pre></details></li>
+<li>Print n only if it is even.
+<details><summary>Solution</summary><pre data-in="4">O I (UB)5</pre><p>Use the table in section 5 with “keep” for 0, 2, 4, 6 and 8.</p></details></li>
+<li>Print n only if it is less than 5.
+<details><summary>Solution</summary><pre data-in="3">O I .4 U .4 B</pre><p>From 0 to 4 the run includes both the <code>U</code> and the <code>B</code>, which cancel. From 5 to 9 it includes only the <code>B</code>.</p></details></li>
+<li>Print 2n stars.
+<details><summary>Solution</summary><pre data-in="3">I U9  =77 U9  D9
+=42 U18       #eighteen stars#
+=9 E
+I B9  I B9    #each deletes 9 - n#
+I D9</pre><p>That leaves 18 − 2(9 − n) = 2n.</p></details></li>
+<li>Print n stars followed by n <code>#</code>s.
+<details><summary>Solution</summary><pre data-in="3">I U9  =77 U9  D9
+=42 U9  =9 E  I B9
+=35 U9  =9 E  I B9
+I D9</pre><p>The saved number is still at the front, so it can be loaded again.</p></details></li>
+<li>Change the primality test so that 0 and 1 no longer print <code>prime</code>.
+<details><summary>Solution</summary><p>Give 0 and 1 a divisor. In the row for 2, change the second dot to a <code>U</code>, so that 0 and 1 count as “keep”:</p><pre data-norun>I .U. (BU)22 B</pre><p>Both inputs now print <code>2</code>.</p></details></li>
+<li>Extend the primality test to 120. You need one more divisor and longer rows.
+<details><summary>Solution</summary><pre data-in="119">I U120  =77 U120  D120
+=46 U120
+"2" =120 E  I .3 (BU)58 B
+"3" =120 E  I .5 (BU.)38 B
+"5" =120 E  I .9 (BU.3)22 B
+"7" =120 E  I .13 (BU.5)15 BUB
+=120 E  I D120  D120
+"prime"
+=65 U9  =9 E  B9
+M12 C I B5</pre><p>Four divisors are enough up to 120, because 11 × 11 = 121. The last lines still work, since no number up to 120 has more than three different prime divisors.</p></details></li>
+</ol>
+
+<h3 id="g12">12. Cheat sheet</h3>
+<p>Here K is the largest input allowed. Write the actual number instead, as in <code>U9</code>.</p>
+<table>
+<tr><th>To do this</th><th>Write this</th></tr>
+<tr><td>Run a command K − n times</td><td><code>I</code>, then the command K times</td></tr>
+<tr><td>Save n</td><td><code>I UK =77 UK DK</code>, then <code>=46 UK</code></td></tr>
+<tr><td>Load n</td><td><code>=K E</code></td></tr>
+<tr><td>Print something n times</td><td>print it K times, load n, <code>I BK</code></td></tr>
+<tr><td>Remove the saved number and the dots</td><td>load n, <code>I DK DK</code></td></tr>
+<tr><td>Do something only if n &gt; t</td><td>subtract t, then <code>I</code>, <code>C</code> or <code>E</code> works only if the result is positive</td></tr>
+<tr><td>Print code</td><td><code>{ }</code> around it</td></tr>
+<tr><td>Call function 11, 22, 33</td><td><code>=11 E</code>, <code>=22 E</code>, <code>=33 E</code></td></tr>
+<tr><td>Run the whole output</td><td><code>RACCCC E</code></td></tr>
+<tr><td>Do something n times, no limit</td><td>print <code>ME</code> and the code, then run it with n</td></tr>
+</table>
+<p><strong>Common mistakes</strong></p>
+<ul>
+<li><strong>Changing the accumulator before using it.</strong> <code>U</code> needs a character code, so printing anything new wipes out your number. Save it first.</li>
+<li><strong>An input larger than K.</strong> <code>I</code> then skips into the next part of the program.</li>
+<li><strong>Using <code>=</code>, quotes or braces in a row after <code>I</code>.</strong> They expand to several commands, and <code>I</code> counts every one of them.</li>
+<li><strong>Upper-case text at the front of the output.</strong> <code>E</code> runs it. Use lower case, or put it later.</li>
+<li><strong>Forgetting that a call runs from the beginning.</strong> Every function also runs all the functions before it.</li>
+<li><strong>Deleting from the front before a call.</strong> Every later call reaches further than you planned.</li>
+</ul>
+<p><strong>Finding a mistake.</strong> Press <strong>Trace</strong> instead of Run. It lists every command with the accumulator and the output after it. “Each line of code” follows the lines of the human version, and “also inside E” shows what a function does. Click a row to select that part of your code.</p>
+
+<h3 id="g13">13. A program that prints itself</h3>
+<p>A program that prints its own code is called a <strong>quine</strong>. This one prints its human version:</p>
+<pre>(=34U")3D7B5(=34U")3D7B5</pre>
+<p>It is made of two pieces, each written twice: F is <code>(=34U</code> and S is <code>)3D7B5</code>. The whole program is <strong>F&nbsp;"&nbsp;S&nbsp;F&nbsp;"&nbsp;S</strong>, and the text between the quotes is S&nbsp;F.</p>
+<ol>
+<li>The group prints a quote (34) and then the text, three times: <strong>"SF"SF"SF</strong></li>
+<li><code>D7</code> deletes the first quote and the first S: <strong>F"SF"SF</strong></li>
+<li><code>B5</code> deletes the last F: <strong>F"SF"S</strong>, which is the program.</li>
+</ol>
+<p>The text has its two pieces in the “wrong” order. Printed several times in a row, it also contains them in the right order, and the deletions trim off the ends.</p>
+<p>This depends on the page expanding the human version. The 357 commands that really run do not print themselves. A quine in plain ACCUMULATOR is possible too, but it is much longer: the one made so far has 122,663 characters. It has to store its own code in a form that can be both copied and decoded.</p>
+</main>
 <script>
+// Human version -> plain ACCUMULATOR.
+//   A65  a command and how often       (UM)10  a group and how often       #text#  a comment
+//   {=42 U}  prints the code inside instead of running it: here RAAAACMMU
+//   =65  sets the accumulator to 65    "text"  prints text (the accumulator ends as the code of its last character)
+// In text, \" is a quote, \\ a backslash and \n a new line.
+// Spaces and new lines are left out. A dot stays: it does nothing, but I counts it.
+// Returns { code, lines }, lines = [start in code, start and end of the line in the human version].
+function expand(source) {
+    var MAX = 5000000, p = 0, lines = [], lineEnd = -1, numbers = expand.numbers;
+    function fail(message, at) { var e = new Error(message); e.at = at; throw e; }
+    function times(s, n, at) {
+        if (s.length * n > MAX) fail("this makes " + (s.length * n).toLocaleString() + " characters, more than " + MAX.toLocaleString(), at);
+        return s.repeat(n);
+    }
+    function count() { // the number after a command, group or text; none means once
+        var s = /^\d*/.exec(source.slice(p, p + 20))[0];
+        p += s.length;
+        return s ? +s : 1;
+    }
+    // Shortest way to make n (0 or more) from 0 with A, M and C: searched up to 12,000, built from smaller numbers above that.
+    function path(n) {
+        if (!numbers) {
+            numbers = expand.numbers = { 0: "" };
+            for (var q = [0]; q.length;) {
+                var next = [];
+                q.forEach(function (v) {
+                    [[v + 1, "A"], [v - 1, "M"], [v ? +("" + v + v) : -1, "C"]].forEach(function (t) {
+                        if (t[0] >= 0 && t[0] <= 12000 && numbers[t[0]] === undefined) { numbers[t[0]] = numbers[v] + t[1]; next.push(t[0]); }
+                    });
+                });
+                q = next;
+            }
+        }
+        if (numbers[n] !== undefined) return numbers[n];
+        var best = null;
+        for (var f = 10; f < 1e8; f *= 10) for (var i = -1; i < 2; i++) {
+            var h = Math.min(f - 1, Math.max(f / 10, Math.round(n / (f + 1)) + i)), d = n - h * (f + 1), size = Math.abs(d) + 1;
+            if (best && size >= best.size) continue;
+            size += path(h).length;
+            if (!best || size < best.size) best = { h: h, d: d, size: size };
+        }
+        if (best.size > MAX) fail("setting " + n.toLocaleString() + " takes too many characters", p);
+        return path(best.h) + "C" + (best.d < 0 ? "M" : "A").repeat(Math.abs(best.d));
+    }
+    function set(n, at) { return "R" + (n < 0 ? times("M", -n, at) : path(n)); }
+    function print(s) {
+        var r = "", now = -1;
+        for (var i = 0, j; i < s.length; i = j) {
+            var c = s.charCodeAt(i);
+            for (j = i; s.charCodeAt(j) === c; j++);
+            var fresh = set(c, p), move = now < 0 || Math.abs(c - now) >= fresh.length ? fresh : (c > now ? "A" : "M").repeat(Math.abs(c - now));
+            r += move + "U".repeat(j - i); now = c;
+        }
+        return r;
+    }
+    function sequence(open, close) { // up to the end, or to the ) or } that closes what starts at open
+        var parts = [], size = 0;
+        function add(s) {
+            size += s.length;
+            if (size > MAX) fail("the program gets longer than " + MAX.toLocaleString() + " characters", p);
+            parts.push(s);
+        }
+        while (p < source.length) {
+            var at = p, c = source[p++];
+            if (/\s/.test(c)) continue;
+            if (c === "#") {
+                p = source.indexOf("#", p) + 1;
+                if (!p) { p = source.length; fail("this comment has no closing #", at); }
+                continue;
+            }
+            if (c === ")" || c === "}") {
+                if (c !== close) fail("this " + c + (open < 0 ? " has no " + (c === ")" ? "(" : "{") : " comes before the " + close + " that is needed"), at);
+                return parts.join("");
+            }
+            if (open < 0) { // remember which line this belongs to
+                if (at >= lineEnd) {
+                    lineEnd = source.indexOf("\n", at);
+                    if (lineEnd < 0) lineEnd = source.length;
+                    lines.push([size, source.lastIndexOf("\n", at) + 1, lineEnd]);
+                }
+            }
+            if (/[ABCDEIMORU.]/.test(c)) add(times(c, count(), at));
+            else if (c === "(") { var s = sequence(at, ")"); add(times(s, count(), at)); }
+            else if (c === "{") { var made = print(sequence(at, "}")); add(times(made, count(), at)); }
+            else if (c === "=") {
+                var n = /^-?\d+/.exec(source.slice(p, p + 30));
+                if (!n) fail("= needs a number after it", at);
+                if (n[0].length > 15) fail("this number is too long", at);
+                p += n[0].length; add(set(+n[0], at));
+            }
+            else if (c === '"') {
+                var text = "";
+                for (;; p++) {
+                    if (p >= source.length) fail('this text has no closing "', at);
+                    if (source[p] === '"') break;
+                    if (source[p] !== "\\") { text += source[p]; continue; }
+                    var special = { '"': '"', "\\": "\\", n: "\n" }[source[++p]];
+                    if (!special) fail('after a \\ in text there has to be ", \\ or n (write \\\\ to print a backslash)', p - 1);
+                    text += special;
+                }
+                p++; text = print(text); add(times(text, count(), at));
+            }
+            else if (/\d/.test(c)) fail("the number " + /^\d+/.exec(source.slice(at))[0] + " has to come right after a command, ), } or \"", at);
+            else if (/[abcdeimoru]/.test(c)) fail("commands are capital letters: " + c.toUpperCase() + ", not " + c, at);
+            else fail("\u201c" + c + "\u201d means nothing here (use . for a character that does nothing)", at);
+        }
+        if (open >= 0) fail("this " + (close === ")" ? "(" : "{") + " has no " + close, open);
+        return parts.join("");
+    }
+    return { code: sequence(-1, ""), lines: lines };
+}
+
 // ACCUMULATOR interpreter. E is a function call: it runs the first N characters of the
-// output, then carries on. Running code points into the output instead of being copied.
+// output, then carries on. Text is stored as rows: a character, and how many times it is
+// repeated. A row is printed, deleted or run in one go, however long it is.
 function createMachine(code, input) {
     var MAX_FRAMES = 5000000, MAX_DIGITS = 100000;
     var acc = input || 0;      // a Number, or a BigInt once it is too long to be exact
-    var out = [];              // the output is out[front..len). Characters outside that range were
-    var front = 0, len = 0;    // deleted, but stay in place until overwritten: running code may need them
-    var text = code, pos = 0, end = code.length; // current frame (text === null: it reads from out)
+
+    // A text is { ch, at }: row i is character code ch[i], starting at position at[i] and ending where row i + 1 starts.
+    // The output is positions front..len of `out`, which are rows fr..top-1. Deleted characters outside
+    // that range stay in place until they are written over: running code may still need them.
+    var out = { ch: [], at: [] }, front = 0, len = 0, fr = 0, top = 0;
+
+    var text = rows(code), r = 0, pos = 0, end = code.length; // the current frame, at position pos in row r of text
+    var stop = Math.min(rowEnd(text, 0), end);                // where the current row ends for this frame
     var own = true;            // is the current frame the program itself, not code started by E?
-    var stack = [];            // callers, as [text, pos, end, finished, own]
+    var stack = [];            // callers, as [text, r, pos, end, finished, own]
     var live = [];             // callers that read from out
-    var maxEnd = 0;            // no running code reads out[] beyond this
-    var first = [], last = []; // rows of equal characters in out[]: first[i] = start of i's row, last[start] = its end
+    var maxEnd = 0;            // no running code reads out beyond this
     var m = { steps: 0, invalid: 0, done: false, error: "" };
 
-    // About to write over deleted characters. If running code still needs them, give it one shared copy.
-    function reclaim() {
-        if (len < maxEnd) {
-            live = live.filter(function (f) { return !f[3]; });
-            maxEnd = text === null ? end : 0;
-            for (var i = 0; i < live.length; i++) if (live[i][2] > maxEnd) maxEnd = live[i][2];
-            if (len < maxEnd) {
-                var base = text === null ? pos : maxEnd; // copy only what can still run
-                live.forEach(function (f) { if (f[1] < base) base = f[1]; });
-                var copy = out.slice(base, maxEnd).join("");
-                live.forEach(function (f) { f[0] = copy; f[1] -= base; f[2] -= base; });
-                if (text === null) { text = copy; pos -= base; end -= base; }
-                live = []; maxEnd = 0;
-                if (front) {
-                    out = out.slice(front, len); len -= front; front = 0;
-                    for (var i = 0; i < len; i++) row(i);
-                }
-            }
-        }
-    }
-    function row(i) {          // character i was just written
-        if (i > front && out[i - 1] === out[i]) { first[i] = first[i - 1]; last[first[i]] = i; }
-        else { if (i > front) last[first[i - 1]] = i - 1; first[i] = last[i] = i; }
-    }
-    function print(s) {
+    function rows(s) {
+        var t = { ch: [], at: [] }, last = -1;
         for (var i = 0; i < s.length; i++) {
-            if (len < maxEnd) reclaim();
-            if (len < out.length) out[len] = s[i]; else out.push(s[i]);
-            row(len);
-            len++;
+            var c = s.charCodeAt(i);
+            if (c !== last) { t.ch.push(c); t.at.push(i); last = c; }
         }
+        return t;
+    }
+    function rowEnd(t, i) { return i + 1 < t.at.length ? t.at[i + 1] : Infinity; }
+    function find(t, p, lo, hi) { // the row that holds position p, from row lo up to before row hi
+        while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (t.at[mid] <= p) lo = mid; else hi = mid; }
+        return lo;
+    }
+
+    // The output continues in a new text. Running code keeps the old one.
+    function moveOutput() {
+        out = { ch: out.ch.slice(fr, top), at: out.at.slice(fr, top) };
+        top -= fr; fr = 0; live = []; maxEnd = 0;
+    }
+    // About to write over deleted characters. If running code still needs them, separate the two.
+    function reclaim() {
+        live = live.filter(function (f) { return !f[4]; });
+        maxEnd = text === out ? end : 0;
+        var base = text === out ? r : Infinity;
+        live.forEach(function (f) { if (f[3] > maxEnd) maxEnd = f[3]; if (f[1] < base) base = f[1]; });
+        if (len >= maxEnd) return;
+        var after = find(out, maxEnd - 1, 0, out.at.length) + 1;
+        if (after - base > top - fr) { moveOutput(); return; }
+        var copy = { ch: out.ch.slice(base, after), at: out.at.slice(base, after) }; // only what can still run
+        live.forEach(function (f) { f[0] = copy; f[1] -= base; });
+        if (text === out) { text = copy; r -= base; }
+        live = []; maxEnd = 0;
+    }
+    function print(c, n) {
+        if (len < maxEnd) reclaim();
+        if (fr > 50000 && fr > top - fr) moveOutput(); // forget what D has deleted
+        while (out.ch.length > top) { out.ch.pop(); out.at.pop(); }
+        if (top === fr || out.ch[top - 1] !== c) { out.ch.push(c); out.at.push(len); top++; }
+        len += n;
     }
     function call() {
         var size = len - front, n = acc > size ? size : Number(acc);
         if (n <= 0) return;
         if (pos < end) {       // nothing left to come back to? then no frame is needed
             if (stack.length >= MAX_FRAMES) { m.error = "Too much recursion"; m.done = true; return; }
-            var f = [text, pos, end, false, own];
+            var f = [text, r, pos, end, false, own];
             stack.push(f);
-            if (text === null) live.push(f);
+            if (text === out) live.push(f);
         }
-        text = null; pos = front; end = front + n; own = false;
+        text = out; r = fr; pos = front; end = front + n; own = false;
+        stop = Math.min(rowEnd(text, r), end);
         if (end > maxEnd) maxEnd = end;
     }
     function pop() {
         var f = stack.pop();
-        text = f[0]; pos = f[1]; end = f[2]; f[3] = true; own = f[4];
-        while (live.length && live[live.length - 1][3]) live.pop();
+        text = f[0]; r = f[1]; pos = f[2]; end = f[3]; f[4] = true; own = f[5];
+        stop = Math.min(rowEnd(text, r), end);
+        while (live.length && live[live.length - 1][4]) live.pop();
     }
+    function nextRow() { r++; stop = Math.min(rowEnd(text, r), end); }
 
-    m.output = function () { return out.slice(front, len); };
+    // The output. It can be longer than any string, so ask for a part of it if it may be long.
+    m.size = function () { return len - front; };
+    m.slice = function (a, b) {
+        var s = "";
+        a += front; b = Math.min(b + front, len);
+        for (var i = a < b ? find(out, a, fr, top) : top; i < top && a < b; i++) {
+            var e = Math.min(i + 1 < top ? out.at[i + 1] : len, b);
+            s += String.fromCharCode(out.ch[i]).repeat(e - a);
+            a = e;
+        }
+        return s;
+    };
+    m.output = function () { return m.slice(0, len - front); };
 
     // For the trace: the command that runs next (null at the end), and the current state.
     m.next = function () {
         while (pos >= end) { if (m.done || !stack.length) return null; pop(); }
-        return { cmd: text === null ? out[pos] : text[pos], pos: pos, own: own, depth: stack.length + (own ? 0 : 1) };
+        if (pos >= stop) nextRow();
+        return { cmd: String.fromCharCode(text.ch[r]), pos: pos, own: own, depth: stack.length + (own ? 0 : 1) };
     };
     m.state = function (first, last) { // the output's first and last characters, and its length
-        var n = len - front;
-        return { acc: acc, length: n, start: out.slice(front, n > first + last ? front + first : len).join(""),
-            end: n > first + last ? out.slice(len - last, len).join("") : "" };
+        var n = len - front, cut = n > first + last;
+        return { acc: acc, length: n, start: m.slice(0, cut ? first : n), end: cut ? m.slice(n - last, n) : "" };
     };
 
-    // Runs up to `count` commands. Returns true when the program has finished.
-    m.run = function (count) {
-        while (!m.done && count-- > 0) {
+    // Runs up to `count` commands, in at most `moves` moves (a whole row can be one move).
+    // Returns true when the program has finished.
+    m.run = function (count, moves) {
+        if (moves === undefined) moves = Infinity;
+        while (!m.done && count > 0 && moves-- > 0) {
             while (pos >= end) {
                 if (!stack.length) { m.done = true; return true; }
                 pop();
             }
-            m.steps++;
-            var cmd = text === null ? out[pos] : text[pos], n = 1;
-            if (text === null && last[first[pos]] > pos && "RIEUOCD".indexOf(cmd) < 0) { // a whole row at once
-                n = Math.min(last[first[pos]] + 1, end) - pos;
-                if (n > count + 1) n = count + 1;
-                m.steps += n - 1; count -= n - 1;
-            }
-            pos += n;
+            if (pos >= stop) nextRow();
+            var cmd = text.ch[r], n = 1, i;
+            // how many of this row can be done at once
+            if (stop - pos > 1 && cmd !== 67 && cmd !== 79 && (acc <= 0 || (cmd !== 69 && cmd !== 73))) n = Math.min(stop - pos, count);
+            pos += n; count -= n; m.steps += n;
             switch (cmd) {
-                case "A": acc += typeof acc === "number" ? n : BigInt(n); break;
-                case "M": acc -= typeof acc === "number" ? n : BigInt(n); break;
-                case "R": acc = 0; break;
-                case "O": print(String(acc)); break;
-                case "U": print(String.fromCharCode(typeof acc === "number" ? acc : Number(BigInt.asUintN(16, acc)))); break;
-                case "B": len = Math.max(front, len - n); break;
-                case "D": if (front < len) front++; break;
-                case "E": call(); break;
-                case "C":
+                case 65: /* A */ acc += typeof acc === "number" ? n : BigInt(n); if (acc > 4e15 && typeof acc === "number") acc = BigInt(acc); break;
+                case 77: /* M */ acc -= typeof acc === "number" ? n : BigInt(n); if (acc < -4e15 && typeof acc === "number") acc = BigInt(acc); break;
+                case 82: /* R */ acc = 0; break;
+                case 85: /* U */ print(typeof acc === "number" ? acc & 65535 : Number(BigInt.asUintN(16, acc)), n); break;
+                case 66: /* B */
+                    len = Math.max(front, len - n);
+                    while (top > fr && out.at[top - 1] >= len) top--;
+                    break;
+                case 68: /* D */
+                    front = Math.min(len, front + n);
+                    while (fr < top && (fr + 1 < top ? out.at[fr + 1] : len) <= front) fr++;
+                    break;
+                case 69: /* E */ call(); break;
+                case 79: /* O */
+                    var d = String(acc);
+                    for (i = 0; i < d.length; i++) print(d.charCodeAt(i), 1);
+                    break;
+                case 67: /* C */
                     if (acc > 0) {     // 0 and negative numbers stay as they are
                         var s = String(acc);
                         if (s.length * 2 > MAX_DIGITS) { m.error = "Accumulator too big"; m.done = true; break; }
                         acc = s.length > 7 ? BigInt(s + s) : Number(s + s);
                     }
                     break;
-                case "I":
+                case 73: /* I */
                     if (acc > 0) {     // skip, running on into the callers if needed
                         var skip = acc;
                         while (skip > end - pos) {
@@ -216,9 +782,13 @@ function createMachine(code, input) {
                             pop();
                         }
                         pos += Number(skip);
+                        if (pos >= stop && pos < end) {
+                            r = find(text, pos, r, text.at.length);
+                            stop = Math.min(rowEnd(text, r), end);
+                        }
                     }
                     break;
-                case " ": case "\n": case "\r": case "\t": break;
+                case 32: case 10: case 13: case 9: break;
                 default: m.invalid += n;
             }
         }
@@ -228,7 +798,7 @@ function createMachine(code, input) {
 }
 
 var $ = function (id) { return document.getElementById(id); };
-var machine = null, timer = 0, lastDraw = 0, lastTick = 0, owed = 0, chunk = 20000;
+var machine = null, timer = 0, lastDraw = 0, lastTick = 0, owed = 0;
 
 // Speed: 1, 2, 5, 10 ... 10^12 commands per second; the last position is "as fast as possible".
 function speed() { var v = +$("speed").value; return v >= 37 ? Infinity : [1, 2, 5][v % 3] * Math.pow(10, Math.floor(v / 3)); }
@@ -243,11 +813,11 @@ $("speed").oninput = speedText;
 function draw(state) {
     // very long output shows only its start and end (less while running, to stay responsive)
     var SHOWN = state === "Running" ? 3000 : 20000;
-    var o = machine.output(), info = state + ": " + machine.steps.toLocaleString() + " steps, " + o.length.toLocaleString() + " characters";
+    var size = machine.size(), info = state + ": " + machine.steps.toLocaleString() + " steps, " + size.toLocaleString() + " characters";
     var box = $("output"), atEnd = box.scrollTop > 0 && box.scrollTop + box.clientHeight >= box.scrollHeight - 30;
-    if (o.length <= SHOWN * 2) $("output").textContent = o.join("");
+    if (size <= SHOWN * 2) $("output").textContent = machine.output();
     else {
-        $("output").textContent = o.slice(0, SHOWN).join("") + "\n\n[... middle hidden, use Copy output ...]\n\n" + o.slice(-SHOWN).join("");
+        $("output").textContent = machine.slice(0, SHOWN) + "\n\n[... middle hidden, use Copy output ...]\n\n" + machine.slice(size - SHOWN, size);
     }
     if (atEnd) box.scrollTop = box.scrollHeight;
     if (machine.invalid) info += ", " + machine.invalid.toLocaleString() + " invalid commands ignored";
@@ -266,38 +836,71 @@ function tick() {
     lastTick = now;
     try {
         do {
-            var n = slow ? Math.min(Math.floor(owed), chunk) : 20000;
-            if (n < 1) break;
-            var before = machine.steps, t = Date.now();
-            if (machine.run(n)) break;
-            if (slow) { // rows run at once, so how many commands fit in a moment differs a lot
-                owed -= machine.steps - before; t = Date.now() - t;
-                if (t > 15) chunk = Math.max(20000, chunk / 4); else if (t < 5 && n === chunk) chunk *= 2;
-            }
+            var n = slow ? Math.floor(owed) : 1e15, before = machine.steps;
+            if (n < 1 || machine.run(n, 20000)) break;
+            if (slow) owed -= machine.steps - before;
         } while (Date.now() < until);
     } catch (e) { finish("Stopped, " + e.message); return; }
     if (machine.done) { finish(machine.error || "Finished"); return; }
     if (Date.now() - lastDraw > (slow ? 50 : 500)) draw("Running");
     timer = setTimeout(tick, slow ? 15 : 0);
 }
+// The human version writes the expanded one. Editing the expanded one leaves the human version as it is.
+var linesOf = null, waiting = 0, problem = false; // linesOf: which line each part comes from, while the two versions match
+function characters() { var n = $("code").value.trim().length; return n.toLocaleString() + (n === 1 ? " character" : " characters"); }
+function update() {
+    clearTimeout(waiting); waiting = 0;
+    var source = $("human").value;
+    try {
+        var made = expand(source);
+        $("code").value = made.code; linesOf = made.lines; problem = false;
+        $("sync").textContent = made.code ? characters() : "";
+    } catch (e) {
+        if (e.at === undefined) throw e;
+        problem = true; linesOf = null;
+        $("problem").textContent = "Line " + source.slice(0, e.at).split("\n").length + ": " + e.message;
+        $("sync").textContent = "Not updated: the human version has a mistake.";
+    }
+    $("problem").hidden = !problem;
+}
+$("human").oninput = function () { $("loaded").hidden = true; clearTimeout(waiting); waiting = setTimeout(update, 200); };
+$("code").oninput = function () {
+    $("loaded").hidden = true;
+    clearTimeout(waiting); waiting = 0; linesOf = null; problem = false; $("problem").hidden = true;
+    $("sync").textContent = characters() + ($("human").value.trim() ? ". Edited here, so it no longer matches the human version. Changing the human version replaces it." : "");
+};
+function ready() { // before running: use what is in the human version now
+    if (waiting) update();
+    if (problem) { $("human").focus(); $("info").textContent = "Fix the human version first."; }
+    return !problem;
+}
+if ($("human").value) update(); // the browser may keep the text when the page is reloaded
+
 function start() {
     var v = $("input").value.trim(), n = /^[+-]?\d{16,}$/.test(v) ? BigInt(v.replace("+", "")) : parseInt(v) || 0;
     machine = createMachine($("code").value.trim(), n);
-    lastDraw = 0; lastTick = Date.now(); owed = 1; chunk = 20000; tracer = null; $("trace").hidden = true;
+    lastDraw = 0; lastTick = Date.now(); owed = 1; tracer = null; $("trace").hidden = true;
     $("run").disabled = $("traceRun").disabled = true; $("stop").disabled = false; $("copy").disabled = true;
 }
-$("run").onclick = function () { start(); tick(); };
+$("run").onclick = function () { if (ready()) { start(); tick(); } };
 $("stop").onclick = function () { if (tracer) endTrace("Stopped"); else finish("Stopped"); };
 
 // Trace: one row for each group of equal commands (or each line), with the accumulator and output after it.
-function createTracer(machine, code, detail) {
+// human: the lines of the human version, if there is one that matches the code
+function createTracer(machine, code, detail, human) {
     var MAX_ROWS = 1000, open = null, t = { rows: [], full: false };
     function add(row) {
         var s = machine.state(40, 20);
         row.acc = s.acc; row.start = s.start; row.end = s.end; row.length = s.length;
         t.rows.push(row);
     }
-    function lineAt(p) { return [code.lastIndexOf("\n", p - 1) + 1, (code + "\n").indexOf("\n", p)]; }
+    t.human = detail === "lines" && !!human;
+    function lineAt(p) {
+        if (!t.human) return [code.lastIndexOf("\n", p - 1) + 1, (code + "\n").indexOf("\n", p)];
+        var lo = 0, hi = human.at.length;
+        while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (human.at[mid][0] <= p) lo = mid; else hi = mid; }
+        return human.at[lo].slice(1);
+    }
     add({ label: "start", note: "", depth: 0 });
     t.close = function () { if (open) { add(open); open = null; } };
     // Runs one command. Returns false when the program has ended or the trace is full.
@@ -320,7 +923,7 @@ function createTracer(machine, code, detail) {
                 }
             }
             open.count++; open.to = line ? line[1] : n.pos + 1;
-            open.label = line ? code.slice(line[0], line[1]) : open.count > 1 ? n.cmd + " \u00d7 " + open.count : n.cmd;
+            open.label = line ? (t.human ? human.text : code).slice(line[0], line[1]).trim() : open.count > 1 ? n.cmd + " \u00d7 " + open.count : n.cmd;
         }
         machine.run(1);
         if (machine.done) { t.close(); return false; }
@@ -341,7 +944,7 @@ function endTrace(state) {
     if (tracer.full) state = "Stopped after " + tracer.rows.length.toLocaleString() + " rows";
     var table = document.createElement("table"), head = table.createTHead().insertRow(), body = table.createTBody();
     ["Command", "Accumulator", "Output"].forEach(function (h) { var th = document.createElement("th"); th.scope = "col"; th.textContent = h; head.appendChild(th); });
-    var offset = $("code").value.length - $("code").value.trimStart().length;
+    var box = $(tracer.human ? "human" : "code"), offset = tracer.human ? 0 : box.value.length - box.value.trimStart().length;
     tracer.rows.forEach(function (r) {
         var tr = body.insertRow(), a = tr.insertCell(), b = tr.insertCell(), c = tr.insertCell();
         a.textContent = r.label.length > 60 ? r.label.slice(0, 57) + "\u2026" : r.label;
@@ -352,7 +955,7 @@ function endTrace(state) {
         var l = document.createElement("small"); l.textContent = (r.length ? "  " : "empty") + (r.length ? "(" + r.length.toLocaleString() + ")" : ""); c.appendChild(l);
         if (r.own) { // show where this is in the code
             tr.className = "code"; tr.tabIndex = 0; tr.title = "Show in the code";
-            tr.onclick = function () { $("code").focus(); $("code").setSelectionRange(offset + r.from, offset + r.to); };
+            tr.onclick = function () { box.focus(); box.setSelectionRange(offset + r.from, offset + r.to); };
             tr.onkeydown = function (e) { if (e.key === "Enter") tr.onclick(); };
         }
     });
@@ -369,15 +972,68 @@ function traceTick() {
     timer = setTimeout(traceTick, 0);
 }
 $("traceRun").onclick = function () {
+    if (!ready()) return;
     start();
-    tracer = createTracer(machine, $("code").value.trim(), $("detail").value);
+    tracer = createTracer(machine, $("code").value.trim(), $("detail").value, linesOf && { at: linesOf, text: $("human").value });
     traceTick();
 };
 $("copy").onclick = function () {
-    navigator.clipboard.writeText(machine.output().join("")).then(
+    if (machine.size() > 1e8) { $("info").textContent = "Too long to copy: " + machine.size().toLocaleString() + " characters"; return; }
+    navigator.clipboard.writeText(machine.output()).then(
         function () { $("info").textContent = "Copied"; },
         function () { $("info").textContent = "Couldn't copy"; });
 };
+
+// The guide's examples: a button to run each one, and one to see it expanded.
+var mine = null; // the visitor's own code, while an example is in the editor
+function loadExample(source, input) {
+    if ($("loaded").hidden) {
+        var own = [$("human").value, $("code").value, $("input").value, !!linesOf];
+        mine = own[0].trim() || own[1].trim() ? own : null;
+    }
+    if (!$("stop").disabled) $("stop").onclick();
+    $("human").value = source; $("input").value = input; update();
+    $("loaded").hidden = false; $("bringBack").hidden = !mine;
+    $("run").onclick();
+    if (matchMedia("(max-width: 1099px)").matches) document.querySelector(".container").scrollIntoView();
+    else $("output").scrollIntoView({ block: "nearest" });
+}
+$("bringBack").onclick = function () {
+    if (!$("stop").disabled) $("stop").onclick();
+    $("human").value = mine[0]; $("input").value = mine[2];
+    if (mine[3] || !mine[1]) update(); else { $("code").value = mine[1]; $("code").oninput(); }
+    mine = null; $("loaded").hidden = true; $("human").focus();
+};
+var examples = [].map.call(document.querySelectorAll("#guide pre"), function (pre) {
+    var source = pre.textContent, input = pre.getAttribute("data-in") || "", code = expand(source).code, long = code.length > 20000;
+    var box = document.createElement("div"), tools = document.createElement("div"), see = document.createElement("button"), size = document.createElement("span"), open = false;
+    box.className = "example"; tools.className = "tools"; see.className = "quiet"; see.type = "button";
+    pre.replaceWith(box); box.append(pre, tools);
+    function show(expanded) {
+        open = expanded; pre.className = open ? "plain" : ""; pre.tabIndex = 0;
+        if (open) pre.textContent = long ? code.slice(0, 1000) + "\n\n[... " + (code.length - 1000).toLocaleString() + " more characters. Run it to get all of them in the editor.]" : code;
+        else pre.replaceChildren.apply(pre, source.split(/(#[^#]*#)/).map(function (part, i) {
+            if (i % 2 === 0) return part;
+            var c = document.createElement("i"); c.textContent = part; return c;
+        }));
+        see.textContent = open ? "Show human version" : "Show expanded";
+    }
+    if (!pre.hasAttribute("data-norun")) {
+        var run = document.createElement("button");
+        run.type = "button"; run.textContent = "Run it"; run.onclick = function () { loadExample(source, input); };
+        tools.append(run);
+    }
+    size.textContent = code.length.toLocaleString() + (code.length === 1 ? " character" : " characters") + " expanded" + (input ? " \u00b7 input " + input : "");
+    see.onclick = function () { show(!open); };
+    tools.append(see, size); show(false);
+    return show;
+});
+$("allExpanded").onchange = function () { examples.forEach(function (show) { show($("allExpanded").checked); }); };
+if ($("allExpanded").checked) $("allExpanded").onchange();
+document.querySelectorAll("#guide .numbers tr").forEach(function (tr) {
+    if (tr.cells[1].tagName !== "TD") return;
+    var c = document.createElement("code"); c.textContent = expand(tr.cells[0].textContent).code; tr.cells[1].append(c);
+});
 </script>
 </body>
 </html>
